@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDY INSIGHT | 학습 위험도 분석</title>
+<style>
+:root{
+ --bg:#f4f6fb;--surface:#fff;--ink:#182235;--muted:#69758a;--line:#e5e9f1;
+ --blue:#315efb;--blue-dark:#2448cf;--blue-soft:#edf2ff;--green:#16845b;
+ --green-soft:#e8f7ef;--amber:#b7791f;--amber-soft:#fff5df;--red:#d14343;
+ --red-soft:#ffeded;--shadow:0 12px 30px rgba(28,43,77,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:68px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar-inner{max-width:1220px;margin:auto;padding:0 26px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:-.5px;font-size:17px}.logo b{color:var(--blue)}
+.status{font-size:12px;color:var(--green);background:var(--green-soft);border-radius:99px;padding:6px 10px;font-weight:750}
+.shell{max-width:1220px;margin:auto;padding:32px 26px 70px}
+.hero{display:flex;justify-content:space-between;gap:28px;align-items:flex-end;padding:18px 0 28px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:850;color:var(--blue)}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.8px;line-height:1.18;margin:9px 0 10px}
+.hero p{color:var(--muted);max-width:690px;margin:0;font-size:15px}
+.hero-tag{white-space:nowrap;border:1px solid #dce4ff;background:var(--blue-soft);color:var(--blue);padding:10px 13px;border-radius:12px;font-size:12px;font-weight:750}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel-head{padding:21px 23px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head h2{font-size:17px;letter-spacing:-.3px;margin:0}
+.panel-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.panel-body{padding:21px 23px 24px}
+.step{font-size:10px;color:var(--blue);font-weight:850;letter-spacing:1px}
+.section-title{font-size:14px;font-weight:850;margin:0 0 13px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:750;display:block;margin-bottom:6px;color:#364158}
+input[type="text"],input[type="number"]{width:100%;height:42px;border:1px solid #dce2ec;border-radius:10px;padding:0 11px;background:#fff;color:var(--ink);outline:none;transition:.15s}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,94,251,.10)}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.divider{height:1px;background:var(--line);margin:21px 0}
+.week-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.week-toolbar .hint{margin:0}
+.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:11px 15px;font-size:13px;font-weight:800;transition:.15s}
+.btn:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.btn.secondary{background:#fff;border:1px solid var(--line);color:#344054}
+.btn.secondary:hover{background:#f8faff}
+.btn.small{padding:8px 11px;font-size:12px}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.btn.ghost:hover{background:#dfe8ff}
+.week-list{display:grid;gap:10px}
+.week-card{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fcfdff}
+.week-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.week-title strong{font-size:13px}
+.week-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.week-grid label{font-size:10px;color:var(--muted);margin-bottom:4px}
+.week-grid input{height:36px;font-size:13px;padding:0 8px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}
+.error{display:none;margin-top:13px;background:var(--red-soft);color:#9f2929;padding:10px 12px;border-radius:10px;font-size:12px}
+.right-col{display:grid;gap:16px;position:sticky;top:88px}
+.empty-state{padding:32px 25px;text-align:center}
+.empty-icon{width:52px;height:52px;border-radius:16px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:24px;margin:0 auto 14px}
+.empty-state h3{font-size:16px;margin:0 0 6px}.empty-state p{font-size:12px;color:var(--muted);margin:0 auto;max-width:280px}
+.result-body{padding:21px 23px 23px;display:none}
+.result-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.result-label{font-size:11px;color:var(--muted);font-weight:750}
+.scoreline{display:flex;align-items:baseline;gap:5px;margin-top:3px}
+.scoreline strong{font-size:54px;letter-spacing:-2px;line-height:1.1}
+.scoreline span{font-size:13px;color:var(--muted)}
+.level{font-size:12px;font-weight:850;border-radius:99px;padding:7px 11px}
+.level.normal{color:var(--green);background:var(--green-soft)}
+.level.watch{color:var(--amber);background:var(--amber-soft)}
+.level.high{color:var(--red);background:var(--red-soft)}
+.progress{height:11px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:15px 0 8px}
+.progress span{display:block;height:100%;width:0;border-radius:99px;transition:width .35s}
+.progress span.normal{background:#1b9a68}.progress span.watch{background:#e4a12d}.progress span.high{background:#df5555}
+.result-caption{font-size:12px;color:var(--muted)}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:18px}
+.mini{padding:12px;border:1px solid var(--line);border-radius:11px}
+.mini span{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.mini strong{font-size:18px;letter-spacing:-.3px}
+.block-title{font-size:13px;font-weight:850;margin:22px 0 10px}
+.factor{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:10px 0}
+.factor-name{font-size:12px;font-weight:700}
+.factor small{color:var(--muted);font-size:10px}
+.factor-value{font-size:12px;font-weight:850}
+.factor-track{height:6px;border-radius:99px;background:#eef1f6;overflow:hidden;margin-top:5px}
+.factor-track span{display:block;height:100%;background:#7390fb;border-radius:99px}
+.reasons{display:grid;gap:8px}
+.reason{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12px;color:#45516a}
+.reason b{color:var(--ink)}
+.recommend{padding-left:17px;margin:0;color:#46536b;font-size:12px}
+.recommend li{margin:7px 0}
+.meta{font-size:11px;color:var(--muted);margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.result-actions{display:flex;gap:8px;margin-top:17px;flex-wrap:wrap}
+.lower{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.info{padding:19px 21px}
+.info h3{font-size:14px;margin:0 0 10px}
+.info p,.info li{font-size:12px;color:var(--muted)}
+.info ul{padding-left:17px;margin:0}
+.formula{font-family:ui-monospace,monospace;font-size:11px;line-height:1.9;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:11px;overflow-wrap:anywhere}
+footer{text-align:center;color:#8b95a7;font-size:11px;padding:26px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.right-col{position:static}.hero{align-items:flex-start;flex-direction:column;gap:15px}}
+@media(max-width:560px){.shell{padding:20px 14px 45px}.topbar-inner{padding:0 15px}.hero{padding-top:10px}.panel-head,.panel-body{padding-left:16px;padding-right:16px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}.scoreline strong{font-size:46px}}
+@media print{body{background:#fff}.topbar,.hero-tag,.actions,.result-actions,.week-toolbar button,footer{display:none!important}.shell{max-width:none;padding:0}.layout{display:block}.panel{box-shadow:none;margin-bottom:15px}.right-col{position:static}.panel:first-child{display:none}.result-body{display:block!important}.empty-state{display:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+ <div class="logo">STUDY<b>·</b>INSIGHT</div>
+ <div class="status">● 브라우저에서 바로 분석</div>
+</div></header>
+
+<main class="shell">
+ <section class="hero">
+  <div><div class="eyebrow">ACADEMIC EARLY WARNING SYSTEM</div>
+   <h1>학습 패턴으로 확인하는<br><span style="color:var(--blue)">성취도 위험 분석</span></h1>
+   <p>학생의 주차별 학습 기록을 입력하면 성적 하락, 학습 시간 감소, 과제 지연, 출석 부족을 분석해 종합 위험도와 개선 방향을 제공합니다.</p>
+  </div>
+  <div class="hero-tag">C++ 프로젝트 분석 로직 기반 · 규칙 기반 진단</div>
+ </section>
+
+ <div class="layout">
+  <section class="panel">
+   <div class="panel-head"><div><div class="step">INPUT DATA · 01</div><h2>학생 및 학습 기록 입력</h2><p>최소 4주, 권장 6주 이상의 기록을 입력하세요.</p></div></div>
+   <div class="panel-body">
+    <div class="section-title">기본 정보</div>
+    <div class="fields">
+     <div class="field"><label for="studentId">학생 ID</label><input id="studentId" type="text" value="S001" placeholder="예: S001"></div>
+     <div class="field"><label for="studentName">학생 이름 또는 별칭</label><input id="studentName" type="text" value="학생 A" placeholder="예: 학생 A"></div>
+     <div class="field full"><label for="course">분석 과목</label><input id="course" type="text" value="CS101" placeholder="예: 자료구조"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="week-toolbar"><div><div class="section-title" style="margin:0">주차별 학습 기록</div><div class="hint">각 주의 학습 시간, 출석률, 퀴즈 점수와 과제 현황을 입력하세요.</div></div><button class="btn small ghost" id="addWeek" type="button">＋ 주차 추가</button></div>
+    <div id="weekList" class="week-list"></div>
+    <div class="hint" style="margin-top:9px">※ 퀴즈 점수는 100점 만점 기준입니다. 과제 지각과 미제출은 서로 다른 과제로 입력하세요.</div>
+    <div class="actions">
+     <button class="btn" id="analyze" type="button">위험도 분석하기</button>
+     <button class="btn secondary" id="sample" type="button">예시 데이터 불러오기</button>
+     <button class="btn secondary" id="reset" type="button">초기화</button>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+   </div>
+  </section>
+
+  <aside class="right-col">
+   <section class="panel">
+    <div class="panel-head"><div><div class="step">ANALYSIS RESULT · 02</div><h2>분석 결과</h2><p>입력한 기록을 바탕으로 자동 계산합니다.</p></div></div>
+    <div class="empty-state" id="empty">
+     <div class="empty-icon">⌁</div><h3>아직 분석 결과가 없습니다</h3><p>왼쪽에 학생 정보와 주차별 기록을 입력한 뒤 ‘위험도 분석하기’를 눌러주세요.</p>
+    </div>
+    <div class="result-body" id="result">
+     <div class="result-top"><div><div class="result-label">종합 위험 점수</div><div class="scoreline"><strong id="totalScore">0.0</strong><span>/ 100</span></div></div><span class="level normal" id="level">양호</span></div>
+     <div class="progress"><span id="progressBar"></span></div>
+     <div class="result-caption" id="summaryText"></div>
+     <div class="mini-grid">
+      <div class="mini"><span>분석 학생</span><strong id="resultStudent">-</strong></div>
+      <div class="mini"><span>분석 과목</span><strong id="resultCourse">-</strong></div>
+      <div class="mini"><span>분석 기간</span><strong id="resultWeeks">-</strong></div>
+      <div class="mini"><span>최근 퀴즈 평균</span><strong id="recentScore">-</strong></div>
+     </div>
+     <div class="block-title">위험 요인별 점수 기여도</div>
+     <div id="factorList"></div>
+     <div class="block-title">주요 진단</div>
+     <div class="reasons" id="reasons"></div>
+     <div class="block-title">개선 권고</div>
+     <ul class="recommend" id="recommendations"></ul>
+     <div class="meta" id="methodNote"></div>
+     <div class="result-actions">
+      <button class="btn small" id="download" type="button">진단 결과 TXT 저장</button>
+      <button class="btn small secondary" id="print" type="button">인쇄하기</button>
+     </div>
+    </div>
+   </section>
+  </aside>
+ </div>
+
+ <div class="lower">
+  <section class="panel info">
+   <h3>위험도는 이렇게 계산됩니다</h3>
+   <div class="formula">
+    종합 위험도 = 성적 하락 × 30%<br>
+    + 과제 위험 × 25%<br>
+    + 학습 시간 감소 × 20%<br>
+    + 출석 부족 × 15%<br>
+    + 연속 성적 하락 × 10%
+   </div>
+   <p>각 지표는 0~100점으로 환산하며, 가중 합산한 결과를 최종 점수로 표시합니다.</p>
+  </section>
+  <section class="panel info">
+   <h3>위험 등급 기준</h3>
+   <ul>
+    <li><b style="color:var(--green)">양호 (0~34점)</b> · 위험 신호가 비교적 적음</li>
+    <li><b style="color:var(--amber)">주의 (35~64점)</b> · 학습 패턴 변화 관찰 필요</li>
+    <li><b style="color:var(--red)">위험 (65~100점)</b> · 원인 확인 및 지원 검토 필요</li>
+   </ul>
+   <p>점수는 입력된 기록을 바탕으로 한 참고용 지표이며 낙제 확률이나 미래 성적을 예측하는 값은 아닙니다.</p>
+  </section>
+ </div>
+</main>
+<footer>STUDY·INSIGHT · 학업·학습 패턴 기반 성취도 리스크 조기 탐지 프로젝트</footer>
+
+<script>
+const weekList = document.getElementById('weekList');
+const errorBox = document.getElementById('error');
+let weekCount = 0;
+let lastReport = '';
+
+function addWeek(data = {}) {
+ if (weekCount >= 12) { showError('최대 12주까지 입력할 수 있습니다.'); return; }
+ weekCount++;
+ const w = weekCount;
+ const values = {
+  hours: data.hours ?? '',
+  attendance: data.attendance ?? 100,
+  score: data.score ?? '',
+  total: data.total ?? 2,
+  late: data.late ?? 0,
+  missing: data.missing ?? 0
+ };
+ const card = document.createElement('div');
+ card.className = 'week-card';
+ card.dataset.week = String(w);
+ card.innerHTML = `
+  <div class="week-title"><strong>${w}주차</strong><span style="font-size:10px;color:#8a94a6">WEEK ${String(w).padStart(2,'0')}</span></div>
+  <div class="week-grid">
+   ${makeInput(w,'hours','학습 시간 (시간)',values.hours,0,100,.5)}
+   ${makeInput(w,'attendance','출석률 (%)',values.attendance,0,100,1)}
+   ${makeInput(w,'score','퀴즈 점수 (점)',values.score,0,100,1)}
+   ${makeInput(w,'total','전체 과제 수',values.total,0,30,1)}
+   ${makeInput(w,'late','지각 제출 수',values.late,0,30,1)}
+   ${makeInput(w,'missing','미제출 수',values.missing,0,30,1)}
+  </div>`;
+ weekList.appendChild(card);
+}
+function makeInput(week,key,label,value,min,max,step){
+ return `<div><label for="w${week}_${key}">${label}</label><input id="w${week}_${key}" data-key="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${value}" required></div>`;
+}
+function showError(message){errorBox.textContent=message;errorBox.style.display='block';}
+function clearError(){errorBox.textContent='';errorBox.style.display='none';}
+function clamp(value,min=0,max=100){return Math.min(max,Math.max(min,value));}
+function mean(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+function getRecords(){
+ return [...weekList.querySelectorAll('.week-card')].map(card=>{
+  const get = key => {
+   const raw = card.querySelector(`[data-key="${key}"]`).value.trim();
+   return raw === '' ? NaN : Number(raw);
+  };
+  return {week:Number(card.dataset.week),hours:get('hours'),attendance:get('attendance'),score:get('score'),total:get('total'),late:get('late'),missing:get('missing')};
+ });
+}
+function validate(records){
+ if(records.length<4) return '추세 분석을 위해 최소 4주 이상의 기록이 필요합니다.';
+ for(let i=0;i<records.length;i++){
+  const r=records[i], label=`${i+1}주차`;
+  for(const [key,name] of [['hours','학습 시간'],['attendance','출석률'],['score','퀴즈 점수'],['total','전체 과제 수'],['late','지각 제출 수'],['missing','미제출 수']]){
+   if(!Number.isFinite(r[key])) return `${label} ${name}을(를) 입력해 주세요.`;
+  }
+  if(r.hours<0 || r.hours>100) return `${label} 학습 시간은 0~100시간 사이로 입력해 주세요.`;
+  if(r.attendance<0 || r.attendance>100) return `${label} 출석률은 0~100% 사이로 입력해 주세요.`;
+  if(r.score<0 || r.score>100) return `${label} 퀴즈 점수는 0~100점 사이로 입력해 주세요.`;
+  if(!Number.isInteger(r.total)||!Number.isInteger(r.late)||!Number.isInteger(r.missing)||r.total<0||r.late<0||r.missing<0) return `${label} 과제 개수는 0 이상의 정수로 입력해 주세요.`;
+  if(r.late+r.missing>r.total) return `${label} 지각 제출 수와 미제출 수의 합은 전체 과제 수를 넘을 수 없습니다.`;
+ }
+ return '';
+}
+function analyze(){
+ clearError();
+ const records=getRecords();
+ const validation=validate(records);
+ if(validation){showError(validation);return;}
+ const first=records.slice(0,2), last=records.slice(-2);
+ const prevScore=mean(first.map(r=>r.score));
+ const recentScore=mean(last.map(r=>r.score));
+ const firstHours=mean(first.map(r=>r.hours));
+ const recentHours=mean(last.map(r=>r.hours));
+ const totalAssignments=records.reduce((s,r)=>s+r.total,0);
+ const late=records.reduce((s,r)=>s+r.late,0);
+ const missing=records.reduce((s,r)=>s+r.missing,0);
+ const attendance=mean(records.map(r=>r.attendance));
+
+ const scoreRisk=clamp(((prevScore-recentScore)/30)*100);
+ const assignmentRisk=totalAssignments===0?0:clamp(((late*.5+missing)/totalAssignments)*100);
+ const timeRisk=firstHours===0?0:clamp(((firstHours-recentHours)/firstHours)*100);
+ const attendanceRisk=clamp((90-attendance)*10);
+ let streak=0;
+ for(let i=records.length-1;i>0;i--){
+  if(records[i].score<records[i-1].score) streak++;
+  else break;
+ }
+ const streakRisk=clamp((streak/4)*100);
+ const factors=[
+  {name:'성적 하락 위험',raw:scoreRisk,weight:.30,desc:`이전 2주 평균 ${prevScore.toFixed(1)}점 → 최근 2주 평균 ${recentScore.toFixed(1)}점`},
+  {name:'과제 제출 위험',raw:assignmentRisk,weight:.25,desc:`지각 ${late}회 · 미제출 ${missing}회 / 전체 ${totalAssignments}개`},
+  {name:'학습 시간 감소',raw:timeRisk,weight:.20,desc:`초기 평균 ${firstHours.toFixed(1)}시간 → 최근 평균 ${recentHours.toFixed(1)}시간`},
+  {name:'출석 부족 위험',raw:attendanceRisk,weight:.15,desc:`전체 주차 평균 출석률 ${attendance.toFixed(1)}%`},
+  {name:'연속 성적 하락',raw:streakRisk,weight:.10,desc:`최근 성적 ${streak}주 연속 하락`}
+ ].map(f=>({...f,contribution:f.raw*f.weight}));
+ const total=factors.reduce((s,f)=>s+f.contribution,0);
+ const level=total<35?'normal':total<65?'watch':'high';
+ const levelText=level==='normal'?'양호':level==='watch'?'주의':'위험';
+ const student=document.getElementById('studentName').value.trim()||document.getElementById('studentId').value.trim()||'학생';
+ const id=document.getElementById('studentId').value.trim()||'-';
+ const course=document.getElementById('course').value.trim()||'미지정 과목';
+ const sorted=[...factors].sort((a,b)=>b.contribution-a.contribution);
+ const recommendations=[];
+ const maxFactor=sorted.filter(f=>f.raw>=20);
+ if(scoreRisk>=20) recommendations.push('최근 퀴즈에서 틀린 개념을 분류하고, 다음 평가 전 핵심 개념을 다시 확인합니다.');
+ if(assignmentRisk>=20) recommendations.push('과제 마감일을 주간 단위로 정리하고, 미완료 과제를 작은 단계로 나누어 점검합니다.');
+ if(timeRisk>=20) recommendations.push('학습 시간이 줄어든 원인을 확인하고, 실천 가능한 주간 학습 계획을 세웁니다.');
+ if(attendanceRisk>=20) recommendations.push('결석·지각이 발생한 주차를 확인하고 수업 참여에 어려움이 있는지 점검합니다.');
+ if(streakRisk>=20) recommendations.push('최근 연속 하락 구간의 학습 내용과 평가 난이도를 확인하고 복습 계획을 세웁니다.');
+ if(recommendations.length===0) recommendations.push('현재 입력된 기록에서는 큰 위험 신호가 적습니다. 지금의 학습 습관을 유지하면서 주차별 기록을 계속 확인합니다.');
+ const findings=[];
+ if(scoreRisk>=20) findings.push(`최근 퀴즈 평균이 이전 2주 평균보다 ${(prevScore-recentScore).toFixed(1)}점 낮습니다.`);
+ if(assignmentRisk>=20) findings.push(`전체 과제 ${totalAssignments}개 중 지각 ${late}회, 미제출 ${missing}회가 기록되어 있습니다.`);
+ if(timeRisk>=20) findings.push(`최근 평균 학습 시간이 초기보다 ${timeRisk.toFixed(1)}% 감소했습니다.`);
+ if(attendanceRisk>=20) findings.push(`평균 출석률 ${attendance.toFixed(1)}%가 기준 90%보다 낮습니다.`);
+ if(streakRisk>=20) findings.push(`퀴즈 점수가 ${streak}주 연속 하락하고 있습니다.`);
+ if(findings.length===0) findings.push('설정한 기준에서 뚜렷한 위험 신호가 감지되지 않았습니다.');
+
+ document.getElementById('empty').style.display='none';
+ document.getElementById('result').style.display='block';
+ document.getElementById('totalScore').textContent=total.toFixed(1);
+ const levelEl=document.getElementById('level');levelEl.textContent=levelText;levelEl.className=`level ${level}`;
+ const bar=document.getElementById('progressBar');bar.style.width=total+'%';bar.className=level;
+ document.getElementById('summaryText').textContent=level==='normal'?'현재 기록에서 뚜렷한 위험 신호가 비교적 적습니다.':level==='watch'?'일부 학습 지표에서 변화가 확인되어 추이를 관찰할 필요가 있습니다.':'여러 학습 지표에서 위험 신호가 확인되어 원인 점검이 필요합니다.';
+ document.getElementById('resultStudent').textContent=student;
+ document.getElementById('resultCourse').textContent=course;
+ document.getElementById('resultWeeks').textContent=`${records.length}주`;
+ document.getElementById('recentScore').textContent=`${recentScore.toFixed(1)}점`;
+ document.getElementById('factorList').innerHTML=sorted.map(f=>`
+  <div class="factor"><div><div class="factor-name">${f.name}</div><small>${f.desc}</small><div class="factor-track"><span style="width:${f.raw}%"></span></div></div><div class="factor-value">${f.contribution.toFixed(1)}점</div></div>`).join('');
+ document.getElementById('reasons').innerHTML=findings.map(x=>`<div class="reason">${x}</div>`).join('');
+ document.getElementById('recommendations').innerHTML=recommendations.map(x=>`<li>${x}</li>`).join('');
+ let note='계산 기준: 성적 하락 30% · 과제 위험 25% · 학습 시간 감소 20% · 출석 부족 15% · 연속 성적 하락 10%. 각 지표는 0~100점으로 제한했습니다.';
+ if(firstHours===0) note+=' 초기 2주 학습 시간이 0시간이어서 학습 시간 감소율은 0점으로 처리했습니다.';
+ if(totalAssignments===0) note+=' 전체 과제 수가 0개이므로 과제 위험은 0점으로 처리했습니다.';
+ document.getElementById('methodNote').textContent=note;
+ const lines=[
+  '학업·학습 패턴 기반 성취도 리스크 진단 결과',
+  '==============================================',
+  `학생: ${student} (${id})`,
+  `과목: ${course}`,
+  `분석 기간: ${records.length}주`,
+  `종합 위험 점수: ${total.toFixed(1)} / 100 (${levelText})`,
+  '',
+  '[위험 지표 및 기여 점수]',
+  ...sorted.map(f=>`${f.name}: 위험 지표 ${f.raw.toFixed(1)}점 / 가중 기여 ${f.contribution.toFixed(1)}점 - ${f.desc}`),
+  '',
+  '[주요 진단]',...findings.map((x,i)=>`${i+1}. ${x}`),
+  '',
+  '[개선 권고]',...recommendations.map((x,i)=>`${i+1}. ${x}`),
+  '',
+  '[주차별 입력 기록]',
+  ...records.map(r=>`${r.week}주차 | 학습 ${r.hours}시간 | 출석 ${r.attendance}% | 퀴즈 ${r.score}점 | 과제 ${r.total}개(지각 ${r.late}, 미제출 ${r.missing})`),
+  '',
+  note,
+  '',
+  '주의: 본 결과는 규칙 기반 참고 지표이며 실제 낙제 확률이나 미래 성적을 예측하지 않습니다.'
+ ];
+ lastReport=lines.join('\n');
+ document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('addWeek').addEventListener('click',()=>{addWeek();clearError();});
+document.getElementById('analyze').addEventListener('click',analyze);
+document.getElementById('sample').addEventListener('click',()=>{
+ weekList.innerHTML='';weekCount=0;
+ document.getElementById('studentId').value='S001';
+ document.getElementById('studentName').value='학생 A';
+ document.getElementById('course').value='CS101';
+ [
+  {hours:8,attendance:100,score:90,total:2,late:0,missing:0},
+  {hours:7,attendance:100,score:85,total:2,late:0,missing:0},
+  {hours:5,attendance:90,score:72,total:2,late:1,missing:0},
+  {hours:4,attendance:80,score:65,total:2,late:0,missing:1},
+  {hours:3,attendance:80,score:55,total:2,late:1,missing:0},
+  {hours:2,attendance:70,score:48,total:2,late:0,missing:2}
+ ].forEach(addWeek);
+ clearError();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ weekList.innerHTML='';weekCount=0;
+ document.getElementById('studentId').value='';
+ document.getElementById('studentName').value='';
+ document.getElementById('course').value='';
+ for(let i=0;i<4;i++) addWeek({attendance:100,total:0,late:0,missing:0});
+ document.getElementById('empty').style.display='block';
+ document.getElementById('result').style.display='none';
+ lastReport='';clearError();
+});
+document.getElementById('download').addEventListener('click',()=>{
+ if(!lastReport)return;
+ const blob=new Blob(['\ufeff'+lastReport],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='study_risk_report.txt';a.click();URL.revokeObjectURL(url);
+});
+document.getElementById('print').addEventListener('click',()=>window.print());
+
+// Start with six illustrative weekly records, then calculate only when the user requests it.
+document.getElementById('sample').click();
+document.getElementById('empty').style.display='block';
+document.getElementById('result').style.display='none';
+</script>
+</body>
+</html>
